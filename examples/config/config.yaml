@@ -1,0 +1,12 @@
+# 예제: HTTP 점검 페이지 하나
+logging:
+  dir: ./logs
+server:
+  host: 0.0.0.0
+  port: 8080
+http_check:
+  collect_interval_seconds: 10
+  default_refresh: 10s
+  slow_ms: 1000
+  targets:
+    - { name: 대시보드 자신, url: "http://127.0.0.1:8080/healthz" }

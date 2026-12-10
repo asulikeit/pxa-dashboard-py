@@ -1,0 +1,5 @@
+# sdist(소스 배포본)에 테스트와 예제를 함께 넣는다. wheel 에는 src/pxa_dashboard 만 들어간다.
+graft tests
+graft examples
+prune examples/logs
+global-exclude __pycache__ *.py[cod] *.log

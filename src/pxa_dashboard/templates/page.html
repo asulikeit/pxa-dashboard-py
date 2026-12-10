@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+  pxa-dashboard 새 페이지 뼈대. 복사해서 <페이지 key>.html 로 저장하고 '본문' 부분만 고친다.
+    __PXA_HEAD__   : 공통 CSS (색상 토큰, 탭, 상태 밴드, 카운트다운 + 표, 상태, 태그, 막대, 패널, 접는 섹션 컴포넌트)
+    __PXA_SCRIPT__ : 공통 JS (PxaDashboard.start: 탭, 갱신 주기, 상태 밴드, 폴링 / PxaDashboard.ui: 컴포넌트 HTML 조각)
+    __BOOT_JSON__  : 서버가 넣는 값 (refreshSeconds, snapshotUrl, tabs, Page.boot() 의 값 ...)
+  상단 header 와 nav 는 공통 키트가 채우므로 id 를 바꾸지 않는다.
+  공통 컴포넌트로 되는 것은 페이지 style 에 다시 적지 않는다. 쓸 수 있는 클래스는 dashboard.css 2부 참고.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<link rel="icon" id="favicon" href="data:,">
+__PXA_HEAD__
+<style>
+  /* 이 페이지에만 있는 요소만 적는다. 표, 상태, 태그, 막대, 패널, 접는 섹션은 공통 CSS 에 있다.
+     너비나 밀도를 바꾸려면 :root { --page-width: 1200px; --cell-py: 9px; } 처럼 토큰만 바꾼다. */
+</style>
+</head>
+<body>
+<nav class="tabs" id="tabs" aria-label="모니터링 대상"></nav>
+<header class="band" id="band" data-status="unknown">
+  <div class="band-inner">
+    <div class="verdict">
+      <p class="product" id="product"></p>
+      <h1 id="verdict-title">상태를 불러오는 중</h1>
+      <p class="summary" id="verdict-summary">&nbsp;</p>
+      <ul class="issues" id="issues"></ul>
+    </div>
+    <div class="meta">
+      <p>마지막 수집 <time id="collected-at">-</time></p>
+      <p>화면 갱신 <span class="refresh-choices" id="refresh-choices"></span></p>
+      <p class="notice" id="notice"></p>
+    </div>
+  </div>
+  <div class="countdown" aria-hidden="true"><span id="countdown"></span></div>
+</header>
+
+<main>
+  <!-- 항상 펼쳐진 섹션 -->
+  <section aria-labelledby="h-rows">
+    <div class="section-head">
+      <h2 id="h-rows">점검 결과</h2>
+      <p class="aside" id="rows-note"></p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>대상</th><th>판정</th><th>값</th><th>상세</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 접는 섹션: 처음에는 제목 줄만 보이고 누르면 펼쳐진다 (처음부터 펼치려면 details 에 open) -->
+  <section class="fold" aria-labelledby="h-raw">
+    <details class="fold-box">
+      <summary class="section-head">
+        <h2 id="h-raw">원본 스냅샷</h2>
+        <p class="aside">collect() 가 돌려준 값</p>
+        <span class="fold-hint"></span>
+      </summary>
+      <div class="panel"><pre id="raw" style="margin:0; overflow-x:auto; font-size:12.5px"></pre></div>
+    </details>
+  </section>
+</main>
+
+__PXA_SCRIPT__
+<script>
+const BOOT = __BOOT_JSON__;
+const { $, esc, fmtInt, ui } = PxaDashboard;
+const state = { snap: null };
+
+// 본문 그리기: collect() 가 돌려준 스냅샷의 rows 를 표로 (페이지에 맞게 바꾼다)
+//   row 예: { name, level: "ok|warn|crit|unknown", value, detail, pct(선택, 0~100) }
+function render(st) {
+  $("product").textContent = BOOT.title;
+  const rows = st.snap?.rows ?? [];
+  $("rows-note").textContent = rows.length ? `${fmtInt(rows.length)}개` : "";
+  $("rows").innerHTML = rows.map((r) => `
+    <tr class="${r.level === "crit" ? "down" : ""}">
+      <td><span class="addr">${esc(r.name)}</span></td>
+      <td>${ui.status(r.level)}</td>
+      <td>${esc(r.value)}${r.pct != null ? ui.meter(r.pct, r.level) : ""}</td>
+      <td class="detail">${esc(r.detail ?? "")}</td>
+    </tr>`).join("") || ui.emptyRow(4);
+  $("raw").textContent = st.snap ? JSON.stringify(st.snap, null, 2) : "";
+}
+
+PxaDashboard.start({ boot: BOOT, state, render });
+</script>
+</body>
+</html>

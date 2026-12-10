@@ -1,0 +1,313 @@
+/* =====================================================================
+   pxa-dashboard 화면 공통 스타일
+   1부  틀    : 색상 토큰, 상단 탭, 상태 밴드, 갱신 주기 선택, 다음 갱신 카운트다운
+   2부  컴포넌트: 섹션, 표, 상태 표시, 태그, 막대, 패널, 가로 막대 목록, 필터, 접는 섹션
+   페이지 HTML 은 __PXA_HEAD__ 자리에 이 파일을 넣고, 자기 <style> 에는
+   그 페이지에만 있는 요소만 적는다.
+
+   페이지별로 바꿀 수 있는 값 (페이지 <style> 의 :root 에 지정)
+     --page-width    : 본문 최대 너비 (기본 1440px)
+     --issues-width  : 상단 원인 목록 최대 너비 (기본 90ch)
+     --section-gap   : 섹션 사이 간격 (기본 36px)
+     --cell-py       : 표 칸 위아래 여백 (기본 10px)
+     --cell-px-sm    : 좁은 화면(640px 이하)의 표 칸 좌우 여백 (기본 10px)
+     --sub-lh        : .sub 보조 문구 줄 간격 (기본 1.45)
+   상태 값은 ok, warn, crit, unknown 이다. crit 의 별칭으로 fail 도 쓸 수 있다.
+   ===================================================================== */
+:root {
+  --bg: #E8ECEF;
+  --paper: #F7F8F9;
+  --ink: #18212B;
+  --muted: #5A6673;
+  --rule: #C8D0D8;
+  --grid: #DCE2E7;
+  --ok: #1E7250;      --ok-tint: #D9EBE1;
+  --warn: #8F5B00;    --warn-tint: #F3E4C6;
+  --crit: #B0261C;    --crit-tint: #F5D8D4;
+  --fail: var(--crit); --fail-tint: var(--crit-tint);
+  --unknown: #5A6673; --unknown-tint: #DDE2E6;
+  --font: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic",
+          "Noto Sans KR", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151A1F;
+    --paper: #1C232A;
+    --ink: #E4E9ED;
+    --muted: #97A3AF;
+    --rule: #34404B;
+    --grid: #29323B;
+    --ok: #5BC08F;      --ok-tint: #1B3228;
+    --warn: #E3AC45;    --warn-tint: #382D17;
+    --crit: #F2786D;    --crit-tint: #3D211F;
+    --unknown: #97A3AF; --unknown-tint: #262E36;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- 모드 탭 ---------- */
+.tabs { background: var(--paper); border-bottom: 1px solid var(--rule); }
+.tabs:empty { display: none; }
+.tabs-inner {
+  max-width: var(--page-width, 1440px); margin: 0 auto; display: flex; gap: 24px;
+  padding: 0 clamp(16px, 3vw, 32px);
+}
+.tabs a {
+  padding: 10px 0 8px; border-bottom: 2px solid transparent;
+  text-decoration: none; font-size: 14px; font-weight: 600; color: var(--muted);
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* ---------- 상태 밴드: 페이지에서 유일하게 크게 쓰는 요소 ---------- */
+.band {
+  --tone: var(--unknown);
+  --tint: var(--unknown-tint);
+  background: var(--tint);
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+.band[data-status="ok"]   { --tone: var(--ok);   --tint: var(--ok-tint); }
+.band[data-status="warn"] { --tone: var(--warn); --tint: var(--warn-tint); }
+.band[data-status="crit"],
+.band[data-status="fail"] { --tone: var(--crit); --tint: var(--crit-tint); }
+
+.band-inner, main {
+  max-width: var(--page-width, 1440px);
+  margin: 0 auto;
+  padding-left: clamp(16px, 3vw, 32px);
+  padding-right: clamp(16px, 3vw, 32px);
+}
+.band-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 40px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+  align-items: start;
+}
+.product { margin: 0; font-size: 15px; color: var(--muted); font-weight: 600; }
+.verdict h1 {
+  margin: 2px 0 4px;
+  font-size: clamp(30px, 4.2vw, 46px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tone);
+}
+.summary { margin: 0; font-size: 17px; }
+.issues { list-style: none; margin: 12px 0 0; padding: 0; max-width: var(--issues-width, 90ch); }
+.issues li { position: relative; padding-left: 18px; margin: 3px 0; }
+.issues li::before {
+  content: ""; position: absolute; left: 0; top: 0.55em;
+  width: 9px; height: 9px; border-radius: 2px; background: var(--muted);
+}
+.issues li[data-status="warn"]::before { background: var(--warn); }
+.issues li[data-status="crit"]::before,
+.issues li[data-status="fail"]::before { background: var(--crit); }
+.issues a { font-weight: 700; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.issues a:hover { border-bottom-color: var(--ink); }
+
+.meta { text-align: right; font-size: 14px; color: var(--muted); }
+.meta p { margin: 0 0 6px; }
+.meta time { color: var(--ink); font-weight: 600; }
+.refresh-choices { display: inline-flex; gap: 2px; margin-left: 6px; }
+.refresh-choices a {
+  text-decoration: none; padding: 2px 8px; border-radius: 4px; color: var(--ink);
+}
+.refresh-choices a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.refresh-choices a[aria-current="true"] { background: var(--ink); color: var(--paper); }
+.notice { color: var(--ink); max-width: 36ch; margin-left: auto; }
+.notice:empty { display: none; }
+
+.countdown { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; }
+.countdown span {
+  display: block; height: 100%; width: 100%; background: var(--tone);
+  transform-origin: left center; transform: scaleX(0); opacity: .55;
+}
+.countdown span.run { animation: fill var(--refresh, 10s) linear forwards; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .countdown { display: none; } }
+
+@media (max-width: 640px) {
+  .band-inner { grid-template-columns: minmax(0, 1fr); }
+  .meta { text-align: left; }
+  .notice { margin-left: 0; }
+}
+
+
+/* =====================================================================
+   2부  컴포넌트
+   ===================================================================== */
+:root {
+  --section-gap: 36px;
+  --cell-py: 10px;
+  --cell-px-sm: 10px;
+  --sub-lh: 1.45;
+}
+
+/* ---------- 섹션과 제목 ----------
+   <section><div class="section-head"><h2>제목</h2><p class="aside">설명</p></div> ... </section> */
+main { padding-top: 28px; padding-bottom: 56px; }
+section + section { margin-top: var(--section-gap); }
+section[hidden] { display: none; }
+h2 { font-size: 20px; margin: 0 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+.section-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 24px; margin-bottom: 12px;
+}
+.section-head h2 { margin: 0; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.aside { color: var(--muted); font-size: 13px; margin: 0; }
+.muted { color: var(--muted); }
+
+/* ---------- 표 ----------
+   <div class="table-wrap"><table class="wide">...</table><div class="cap" hidden></div></div>
+   td.num 오른쪽 정렬 숫자 / td.detail 회색 설명 / tr.down 장애 행 / .empty-row 데이터 없음 */
+.table-wrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: var(--cell-py) 14px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+thead th {
+  font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap;
+  background: color-mix(in srgb, var(--bg) 55%, var(--paper));
+}
+tbody tr:last-child > td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+table.wide { min-width: 760px; }          /* 좁은 화면에서 줄바꿈 대신 가로 스크롤 */
+td.detail { color: var(--muted); min-width: 22ch; }
+tr.down > td { background: color-mix(in srgb, var(--crit-tint) 60%, transparent); }
+.empty-row { color: var(--muted); padding: 18px 14px; }
+.cap { padding: 10px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--grid); }
+.sub { display: block; color: var(--muted); font-size: 12.5px; line-height: var(--sub-lh); }
+@media (max-width: 640px) {
+  th, td { padding: 9px var(--cell-px-sm); }
+}
+
+/* ---------- 상태 표시 ----------
+   <span class="status" data-s="warn">주의</span>   글자 + 색 점
+   <span class="status neutral">해당 없음</span>    판정 없는 값
+   <span class="dot" data-s="ok"></span>            점만 (.dot.closed 는 빈 원)
+   <span class="lv-warn">값</span>                  값만 강조 */
+.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+.status[data-s="ok"] { color: var(--ok); }
+.status[data-s="warn"] { color: var(--warn); }
+.status[data-s="crit"], .status[data-s="fail"] { color: var(--crit); }
+.status[data-s="unknown"] { color: var(--unknown); }
+.status.neutral { color: var(--muted); font-weight: 500; }
+.status.neutral::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--unknown); }
+.dot[data-s="ok"] { background: var(--ok); }
+.dot[data-s="warn"] { background: var(--warn); }
+.dot[data-s="crit"], .dot[data-s="fail"] { background: var(--crit); }
+.dot.closed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.lv-warn { color: var(--warn); font-weight: 700; }
+.lv-crit, .lv-fail { color: var(--crit); font-weight: 700; }
+
+/* ---------- 주소, 태그, 오류 문구 ----------
+   <span class="addr">10.0.0.1:6379</span><span class="tag strong">master</span>
+   <span class="sub err">연결 거부</span> */
+.addr { font-weight: 600; white-space: nowrap; }
+.tag {
+  display: inline-block; font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: 3px;
+  border: 1px solid var(--rule); color: var(--muted); margin-left: 6px; vertical-align: 1px; white-space: nowrap;
+}
+.tag.strong { color: var(--ink); border-color: var(--ink); }
+.err { color: var(--crit); white-space: normal; }
+
+/* ---------- 사용률 막대 ----------
+   <div class="meter"><i data-s="warn" style="width:72%"></i><b style="left:85%"></b></div>
+   i 는 채움(색은 data-s), b 는 기준선(선택). .meter.sm 은 얇은 막대 */
+.meter { position: relative; height: 5px; background: var(--grid); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ok); }
+.meter i[data-s="warn"] { background: var(--warn); }
+.meter i[data-s="crit"], .meter i[data-s="fail"] { background: var(--crit); }
+.meter b { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); opacity: .45; }
+.meter.sm { height: 4px; border-radius: 2px; }
+
+/* ---------- 버튼, 필터 ----------
+   <button class="toggle" aria-pressed="false">시스템 포함</button>
+   <div class="filters"><input type="search"><select>...</select><span class="count"></span></div> */
+.toggle {
+  font-size: 13px; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px;
+  padding: 3px 10px; cursor: pointer;
+}
+.toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.filters input[type="search"], .filters select {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 4px 9px;
+}
+.filters input[type="search"] { width: min(280px, 100%); }
+.filters .count { font-size: 13px; color: var(--muted); }
+
+/* ---------- 패널과 2열 배치 ----------
+   <div class="grid-2"><div class="panel"><div class="panel-head"><strong>제목</strong><span>설명</span></div>...</div></div> */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 820px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px 16px; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.panel-head strong { font-size: 15px; }
+.panel-head span { font-size: 12.5px; color: var(--muted); text-align: right; }
+
+/* ---------- 가로 막대 목록 (항목별 값 비교) ----------
+   <div class="hbars"><span class="name">a</span><div class="track"><i style="width:60%"></i><span class="mean" style="left:50%"></span></div><span class="val">6</span> ...</div> */
+.hbars {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 8px 12px; align-items: center; font-size: 13.5px;
+}
+.hbars .name { font-weight: 600; white-space: nowrap; }
+.hbars .val { text-align: right; white-space: nowrap; }
+.track { position: relative; height: 14px; background: color-mix(in srgb, var(--grid) 60%, transparent); border-radius: 3px; }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: color-mix(in srgb, var(--ink) 55%, var(--paper)); }
+.track i[data-s="warn"] { background: var(--warn); }
+.track i[data-s="crit"], .track i[data-s="fail"] { background: var(--crit); }
+.track .mean { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.legend-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- 접는 섹션 ----------
+   처음에는 접혀 있고 제목 줄을 누르면 펼쳐진다 (브라우저 기본 <details>, JS 불필요).
+   <section class="fold"><details class="fold-box">
+     <summary class="section-head"><h2>제목</h2><p class="aside">요약</p><span class="fold-hint"></span></summary>
+     ...내용...
+   </details></section>
+   처음부터 펼치려면 <details class="fold-box" open> */
+section:not(.fold):has(+ section.fold) { margin-bottom: 16px; }
+section + section.fold { margin-top: 12px; }
+section.fold:has(> details[open]) + section.fold { margin-top: 28px; }
+details.fold-box > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 6px;
+  padding: 12px 16px; margin-bottom: 0;
+}
+details.fold-box > summary::-webkit-details-marker { display: none; }
+details.fold-box > summary:hover { border-color: var(--muted); }
+details.fold-box > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+details.fold-box > summary.section-head { justify-content: flex-start; }
+details.fold-box > summary h2 { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; }
+details.fold-box > summary h2::before {
+  content: ""; width: 7px; height: 7px; flex: none; margin-left: 2px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg); transition: transform .15s ease;
+}
+details.fold-box[open] > summary { margin-bottom: 12px; }
+details.fold-box[open] > summary h2::before { transform: translateY(-2px) rotate(45deg); }
+.fold-hint { margin-left: auto; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+details.fold-box[open] .fold-hint::after { content: "접기"; }
+details.fold-box:not([open]) .fold-hint::after { content: "펼치기"; }
+@media (prefers-reduced-motion: reduce) { details.fold-box > summary h2::before { transition: none; } }
