@@ -65,8 +65,8 @@ python -m build
 `dist/` 에 두 파일이 생깁니다.
 
 ```
-pxa_dashboard_py-0.133.1-py3-none-any.whl
-pxa_dashboard_py-0.133.1.tar.gz
+pxa_dashboard_py-0.133.2-py3-none-any.whl
+pxa_dashboard_py-0.133.2.tar.gz
 ```
 
 ## 4. 검사
@@ -89,7 +89,7 @@ TestPyPI 토큰을 쓰려면 `TWINE_PASSWORD` 를 TestPyPI 토큰으로 바꿔 �
 ```bash
 python -m venv /tmp/try && /tmp/try/bin/pip install \
   --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ \
-  pxa-dashboard-py==0.133.1
+  pxa-dashboard-py==0.133.2
 ```
 
 ## 6. PyPI 에 올리기
@@ -105,7 +105,7 @@ python -m twine upload dist/*
 ```bash
 python -m venv .venv-check
 # Linux / macOS: . .venv-check/bin/activate     Windows: .venv-check\Scripts\activate
-pip install pxa-dashboard-py==0.133.1
+pip install pxa-dashboard-py==0.133.2
 python -c "import pxa_dashboard; print(pxa_dashboard.__version__)"
 ```
 

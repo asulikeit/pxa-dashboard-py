@@ -182,5 +182,5 @@
       `<tr><td colspan="${Number(colspan) || 1}" class="empty-row">${esc(text)}</td></tr>`,
   });
 
-  global.PxaDashboard = { $, esc, fmtInt, pad2, fmtTime, fmtBytes, fmtAge, TITLE_TAG, ui, start, version: "0.133.1" };
+  global.PxaDashboard = { $, esc, fmtInt, pad2, fmtTime, fmtBytes, fmtAge, TITLE_TAG, ui, start, version: "0.133.2" };
 })(window);

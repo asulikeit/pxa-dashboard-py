@@ -4,6 +4,22 @@
 fastapi 를 올리면 같은 번호로 새로 발행하며, 같은 fastapi 버전 안에서 고칠 것이 생기면 그 번호를 쓸 수 없으므로 fastapi 의 다음 패치 번호에 맞춰 발행합니다.
 이전의 0.1.x 체계는 폐지되었습니다.
 
+## 0.133.2 - 2026-12-11
+
+모든 화면 요소를 프레임워크 컴포넌트로 제공. 이제 페이지 `<style>` 에는 토큰만 둡니다. Python API 와 의존성은 그대로입니다.
+
+- `dashboard.css` 3부 (복합 컴포넌트) 추가
+  - 식별 셀, 게이지: `swatch-cell`, `swatch`, `ident`, `gauge`
+  - 범례: `legend`(계열 켜고 끄기 버튼), `legend key`(기호 설명)
+  - 시계열 차트: `figure.chart`, `plot`, `tip`
+  - 펼치는 행 표: `expand-table`, `tr.item`, `expander`, `caret`, `item-name`, `cell-main`, `td.metric`, `metric-line`, `spark`,
+    `tr.detail`, `detail-grid`, `inner`, `events`, 좁은 화면 카드 배치
+  - 매트릭스 표와 칩: `table.matrix`(`th.col`, `td.cell`, `td.alert-col`), `chip`(`fill`, `dashed`, `warn`, `warn-out`, `crit`)
+- 2부 추가: `.sub.inline`, `.tag.light`
+- 토큰 추가: `--head-align`, `--err-max-w`, `--gauge-min-w`, `--expand-min-w`
+- 주의: 일반적인 이름(`legend`, `chart`, `plot`, `tip`, `chip`, `item`, `detail`, `inner`, `events`, `matrix`)을 쓰므로,
+  0.133.1 이하 기반 페이지가 같은 이름을 다른 뜻으로 쓰고 있었다면 모양이 섞일 수 있습니다. 올린 뒤 화면을 확인하세요.
+
 ## 0.133.1 - 2026-12-10
 
 화면 컴포넌트 공통화. Python API 와 의존성은 0.133.0 과 같습니다.

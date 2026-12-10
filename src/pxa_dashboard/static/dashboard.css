@@ -2,8 +2,9 @@
    pxa-dashboard 화면 공통 스타일
    1부  틀    : 색상 토큰, 상단 탭, 상태 밴드, 갱신 주기 선택, 다음 갱신 카운트다운
    2부  컴포넌트: 섹션, 표, 상태 표시, 태그, 막대, 패널, 가로 막대 목록, 필터, 접는 섹션
-   페이지 HTML 은 __PXA_HEAD__ 자리에 이 파일을 넣고, 자기 <style> 에는
-   그 페이지에만 있는 요소만 적는다.
+   3부  복합 컴포넌트: 시계열 차트, 펼치는 행 표, 매트릭스 표와 칩, 게이지, 식별 셀
+   페이지 HTML 은 __PXA_HEAD__ 자리에 이 파일을 넣고, 자기 <style> 에는 아래 토큰만 둔다.
+   (정말 그 페이지에만 있는 모양이 생기면 그때만 규칙을 추가한다)
 
    페이지별로 바꿀 수 있는 값 (페이지 <style> 의 :root 에 지정)
      --page-width    : 본문 최대 너비 (기본 1440px)
@@ -12,6 +13,10 @@
      --cell-py       : 표 칸 위아래 여백 (기본 10px)
      --cell-px-sm    : 좁은 화면(640px 이하)의 표 칸 좌우 여백 (기본 10px)
      --sub-lh        : .sub 보조 문구 줄 간격 (기본 1.45)
+     --head-align    : 섹션 제목 줄 세로 정렬 (기본 center, 예: baseline)
+     --err-max-w     : .err 오류 문구 최대 너비 (기본 none, 예: 36ch)
+     --gauge-min-w   : .gauge 최소 너비 (기본 128px)
+     --expand-min-w  : 펼치는 행 표 최소 너비 (기본 1080px)
    상태 값은 ok, warn, crit, unknown 이다. crit 의 별칭으로 fail 도 쓸 수 있다.
    ===================================================================== */
 :root {
@@ -158,6 +163,10 @@ button { font: inherit; color: inherit; }
   --cell-py: 10px;
   --cell-px-sm: 10px;
   --sub-lh: 1.45;
+  --head-align: center;
+  --err-max-w: none;
+  --gauge-min-w: 128px;
+  --expand-min-w: 1080px;
 }
 
 /* ---------- 섹션과 제목 ----------
@@ -168,7 +177,7 @@ section[hidden] { display: none; }
 h2 { font-size: 20px; margin: 0 0 12px; letter-spacing: -0.01em; }
 h3 { font-size: 15px; margin: 0 0 8px; }
 .section-head {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  display: flex; flex-wrap: wrap; align-items: var(--head-align); justify-content: space-between;
   gap: 8px 24px; margin-bottom: 12px;
 }
 .section-head h2 { margin: 0; }
@@ -194,6 +203,7 @@ tr.down > td { background: color-mix(in srgb, var(--crit-tint) 60%, transparent)
 .empty-row { color: var(--muted); padding: 18px 14px; }
 .cap { padding: 10px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--grid); }
 .sub { display: block; color: var(--muted); font-size: 12.5px; line-height: var(--sub-lh); }
+.sub.inline { display: inline; }
 @media (max-width: 640px) {
   th, td { padding: 9px var(--cell-px-sm); }
 }
@@ -228,7 +238,8 @@ tr.down > td { background: color-mix(in srgb, var(--crit-tint) 60%, transparent)
   border: 1px solid var(--rule); color: var(--muted); margin-left: 6px; vertical-align: 1px; white-space: nowrap;
 }
 .tag.strong { color: var(--ink); border-color: var(--ink); }
-.err { color: var(--crit); white-space: normal; }
+.tag.light { font-weight: 500; }
+.err { color: var(--crit); white-space: normal; max-width: var(--err-max-w); }
 
 /* ---------- 사용률 막대 ----------
    <div class="meter"><i data-s="warn" style="width:72%"></i><b style="left:85%"></b></div>
@@ -311,3 +322,141 @@ details.fold-box[open] > summary h2::before { transform: translateY(-2px) rotate
 details.fold-box[open] .fold-hint::after { content: "접기"; }
 details.fold-box:not([open]) .fold-hint::after { content: "펼치기"; }
 @media (prefers-reduced-motion: reduce) { details.fold-box > summary h2::before { transition: none; } }
+
+
+/* =====================================================================
+   3부  복합 컴포넌트
+   ===================================================================== */
+
+/* ---------- 식별 셀, 게이지 ----------
+   <div class="swatch-cell"><span class="swatch" style="--c:#2a6"></span><div>이름<span class="sub">설명</span></div></div>
+   <span class="ident"><span class="dot" data-s="ok"></span>green</span>
+   <div class="gauge"><div class="top"><span>72%</span><span class="muted">12/16GB</span></div>${ui.meter(72,"ok")}</div>
+   .gauge 를 td 에 붙여 최소 너비만 줄 수도 있다 */
+.swatch-cell { display: flex; gap: 10px; align-items: flex-start; white-space: nowrap; }
+.swatch { flex: none; width: 12px; height: 12px; border-radius: 3px; margin-top: 4px; background: var(--c); }
+.ident { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+.gauge { min-width: var(--gauge-min-w); }
+.gauge .top { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+
+/* ---------- 범례 ----------
+   <ul class="legend"><li><button aria-pressed="true"><span class="swatch" style="--c:..."></span>계열</button></li></ul>  계열 켜고 끄기
+   <ul class="legend key"><li><span class="chip fill">P0</span>primary</li></ul>                                  기호 설명 */
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.legend button {
+  font: inherit; font-size: 13px; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 3px 10px 3px 8px;
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+}
+.legend button .swatch { margin-top: 0; }
+.legend button[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+.legend button[aria-pressed="false"] .swatch { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); }
+.legend.key { gap: 6px 14px; margin: 0 0 10px; font-size: 12.5px; color: var(--muted); align-items: center; }
+.legend.key li { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- 시계열 차트 (SVG 는 페이지가 그린다) ----------
+   <figure class="chart"><figcaption><strong>제목</strong><span>설명</span></figcaption>
+     <div class="plot"><svg>...<text class="empty">...</text></svg><div class="tip"><b>시각</b><div class="row"><span><i style="--c:..."></i>a</span><span>1</span></div></div></div>
+   </figure> */
+figure.chart { margin: 0; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px 8px; }
+figure.chart figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+figure.chart figcaption strong { font-size: 16px; white-space: nowrap; }
+figure.chart figcaption span { font-size: 12.5px; color: var(--muted); text-align: right; }
+.plot { position: relative; height: 196px; margin-top: 6px; }
+.plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.plot text { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.plot .empty { fill: var(--muted); font-size: 13px; }
+.tip {
+  position: absolute; top: 4px; pointer-events: none; z-index: 2;
+  background: var(--ink); color: var(--paper); border-radius: 5px;
+  padding: 6px 9px; font-size: 12.5px; line-height: 1.45; white-space: nowrap; display: none;
+}
+.tip b { font-weight: 600; }
+.tip .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.tip .row i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); display: inline-block; margin-right: 6px; }
+
+/* ---------- 펼치는 행 표 ----------
+   행을 누르면 아래에 상세 행이 열린다. 첫 열은 가로 스크롤 때 고정, 행 배경은 data-level 로 물든다.
+   좁은 화면(720px 이하)에서는 행이 2열 카드가 되고 td[data-label] 이 칸 이름이 된다.
+   <table class="expand-table"><tbody>
+     <tr class="item" data-level="warn">
+       <td><button class="expander" aria-expanded="false"><span class="caret"><svg>...</svg></span>
+           <span><span class="item-name">이름</span><span class="sub">부제</span></span></button></td>
+       <td class="level-cell">${ui.status("warn")}</td>
+       <td class="metric" data-label="메모리"><div class="metric-line"><div><span class="cell-main">72%</span>${ui.meter(72,"warn")}</div><svg class="spark"></svg></div></td>
+     </tr>
+     <tr class="detail"><td colspan="..."><div class="detail-grid"><div class="inner"><table>...</table></div><ul class="events"><li>...</li></ul></div></td></tr>
+   </tbody></table> */
+table.expand-table { min-width: var(--expand-min-w); }
+table.expand-table > tbody > tr.item > td { transition: background-color .15s; }
+table.expand-table > tbody > tr.item > td { background: var(--paper); }
+table.expand-table > tbody > tr.item[data-level="warn"] > td { background: color-mix(in srgb, var(--warn-tint) 45%, var(--paper)); }
+table.expand-table > tbody > tr.item[data-level="crit"] > td { background: color-mix(in srgb, var(--crit-tint) 60%, var(--paper)); }
+table.expand-table > tbody > tr.item:hover > td { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
+table.expand-table > tbody > tr.item[data-level="warn"]:hover > td { background: color-mix(in srgb, var(--warn-tint) 70%, var(--paper)); }
+table.expand-table > tbody > tr.item[data-level="crit"]:hover > td { background: color-mix(in srgb, var(--crit-tint) 85%, var(--paper)); }
+table.expand-table > tbody > tr.item > td:first-child { position: sticky; left: 0; z-index: 1; }
+.expander {
+  display: flex; align-items: flex-start; gap: 8px; background: none; border: 0; padding: 0;
+  cursor: pointer; text-align: left; white-space: nowrap;
+}
+.expander .caret {
+  flex: none; width: 16px; height: 16px; margin-top: 3px; border-radius: 3px;
+  display: grid; place-items: center; color: var(--muted);
+}
+.expander .caret svg { transition: transform .15s; }
+.expander[aria-expanded="true"] .caret svg { transform: rotate(90deg); }
+.item-name { font-weight: 700; font-size: 15px; }
+.cell-main { font-weight: 600; white-space: nowrap; }
+.cell-main.plain { font-weight: 600; color: var(--ink); }
+td.metric { min-width: 120px; }
+td.metric .sub { max-width: 30ch; }
+.metric-line { display: flex; align-items: center; gap: 10px; }
+.metric-line .meter { width: 64px; }
+.spark { display: block; flex: none; color: var(--muted); }
+tr.detail > td { background: color-mix(in srgb, var(--bg) 40%, var(--paper)); padding: 16px 18px 20px; }
+.detail-grid { display: grid; gap: 18px; position: sticky; left: 18px; max-width: calc(100vw - 72px); }
+.inner { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; overflow-x: auto; }
+.inner table { font-size: 13.5px; }
+.inner th, .inner td { padding: 7px 12px; }
+.events { margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.events li { padding: 4px 0; border-bottom: 1px solid var(--grid); }
+.events li:last-child { border-bottom: 0; }
+@media (max-width: 720px) {
+  table.expand-table { min-width: 0; }
+  table.expand-table > thead { display: none; }
+  table.expand-table > tbody > tr.item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--rule); }
+  table.expand-table > tbody > tr.item:first-child { border-top: 0; }
+  table.expand-table > tbody > tr.item > td { display: block; border: 0; padding: 6px 14px; min-width: 0; }
+  table.expand-table > tbody > tr.item > td:first-child { position: static; padding-top: 12px; }
+  table.expand-table > tbody > tr.item > td.level-cell { padding-top: 12px; text-align: right; }
+  table.expand-table > tbody > tr.item > td:last-child { padding-bottom: 12px; }
+  table.expand-table > tbody > tr.item > td:nth-last-child(2) { padding-bottom: 12px; }
+  td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--muted); }
+  td.metric .sub { max-width: none; }
+  tr.detail > td { display: block; padding: 12px; }
+  .detail-grid { position: static; max-width: none; }
+}
+
+/* ---------- 매트릭스 표와 칩 ----------
+   행 x 열 교차표. 첫 열 고정. 칸 안에는 작은 칩을 늘어놓는다.
+   <table class="matrix"><thead><tr><th>행</th><th class="col">열</th></tr></thead>
+     <tbody><tr><td>이름</td><td class="cell"><span class="chip fill">P0</span></td><td class="cell alert-col">...</td></tr></tbody></table>
+   칩: .chip(테두리) .fill(채움) .dashed(점선) .warn(주의 배경) .warn-out(주의 점선) .crit(장애) */
+table.matrix { font-size: 13px; }
+table.matrix th, table.matrix td { padding: 7px 10px; }
+table.matrix th.col { text-align: center; }
+table.matrix td.cell { text-align: center; white-space: nowrap; min-width: 84px; }
+table.matrix td.alert-col { background: color-mix(in srgb, var(--crit-tint) 35%, transparent); }
+table.matrix th:first-child, table.matrix td:first-child { position: sticky; left: 0; background: var(--paper); z-index: 1; }
+table.matrix thead th:first-child { background: color-mix(in srgb, var(--bg) 55%, var(--paper)); }
+.chip {
+  display: inline-block; min-width: 26px; margin: 1px; padding: 2px 5px; border-radius: 3px;
+  font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center;
+  border: 1.5px solid var(--muted); color: var(--ink);
+}
+.chip.fill { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.chip.dashed { border-style: dashed; }
+.chip.warn { background: var(--warn-tint); border-color: var(--warn); color: var(--ink); }
+.chip.warn-out { background: transparent; border-style: dashed; border-color: var(--warn); color: var(--warn); }
+.chip.crit { background: var(--crit-tint); border-color: var(--crit); color: var(--crit); }

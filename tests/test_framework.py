@@ -308,7 +308,13 @@ def test_component_kit_is_shipped():
     for sel in (".table-wrap", "table.wide", "td.detail", "tr.down > td", ".empty-row", ".status[data-s=\"ok\"]",
                 ".status.neutral", ".dot", ".lv-warn", ".tag.strong", ".addr", ".err", ".meter", ".meter.sm",
                 ".toggle", ".filters", ".grid-2", ".panel-head", ".hbars", ".track .mean", "details.fold-box",
-                "--section-gap", "--cell-py", "--cell-px-sm", "--sub-lh"):
+                "--section-gap", "--cell-py", "--cell-px-sm", "--sub-lh",
+                # 3부 복합 컴포넌트
+                ".swatch-cell", ".ident", ".gauge .top", ".legend button", ".legend.key", "figure.chart", ".plot svg",
+                ".tip .row", "table.expand-table", ".expander .caret", ".item-name", ".metric-line .meter",
+                "tr.detail > td", ".detail-grid", ".inner th", ".events li", "table.matrix td.alert-col",
+                ".chip.fill", ".chip.warn-out", ".chip.crit", ".sub.inline", ".tag.light",
+                "--head-align", "--err-max-w", "--gauge-min-w", "--expand-min-w"):
         assert sel in css, sel
     js = (static / "dashboard.js").read_text(encoding="utf-8")
     for name in ("status:", "meter:", "tag:", "sub:", "emptyRow:", "WORD"):

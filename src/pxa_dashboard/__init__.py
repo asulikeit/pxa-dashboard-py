@@ -9,7 +9,7 @@
     dashboard.register(MyPage())
     app = dashboard.create_app()
 """
-__version__ = "0.133.1"
+__version__ = "0.133.2"
 
 from .app import Dashboard  # noqa: E402
 from .page import Page, PageConfig  # noqa: E402

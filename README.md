@@ -194,8 +194,8 @@ http_check:
 
 | 자리표시자 | 치환 값 |
 |------------|---------|
-| `__PXA_HEAD__` | `<link rel="stylesheet" href=".../_pxa/static/dashboard.css?v=0.133.1">` |
-| `__PXA_SCRIPT__` | `<script src=".../_pxa/static/dashboard.js?v=0.133.1"></script>` |
+| `__PXA_HEAD__` | `<link rel="stylesheet" href=".../_pxa/static/dashboard.css?v=0.133.2">` |
+| `__PXA_SCRIPT__` | `<script src=".../_pxa/static/dashboard.js?v=0.133.2"></script>` |
 | `__BOOT_JSON__` | `key`, `title`, `refreshSeconds`, `refreshChoices`, `notice`, `snapshotUrl`, `tabs` 와 `Page.boot()` 의 값 |
 
 ### `PxaDashboard.start(options)`
@@ -228,6 +228,10 @@ http_check:
 | `--cell-py` | `10px` | 표 칸 위아래 여백 |
 | `--cell-px-sm` | `10px` | 좁은 화면(640px 이하)의 표 칸 좌우 여백 |
 | `--sub-lh` | `1.45` | `.sub` 보조 문구 줄 간격 |
+| `--head-align` | `center` | 섹션 제목 줄 세로 정렬 (`baseline` 등) |
+| `--err-max-w` | `none` | `.err` 오류 문구 최대 너비 |
+| `--gauge-min-w` | `128px` | `.gauge` 최소 너비 |
+| `--expand-min-w` | `1080px` | 펼치는 행 표 최소 너비 |
 
 ### 본문 컴포넌트
 
@@ -246,8 +250,16 @@ http_check:
 | 패널, 2열 | `<div class="grid-2"><div class="panel"><div class="panel-head"><strong>…</strong><span>…</span></div>…</div></div>` | |
 | 가로 막대 목록 | `<div class="hbars">` 안에 `.name`, `.track > i (+ .mean)`, `.val` 를 반복 | |
 | 접는 섹션 | `<section class="fold"><details class="fold-box"><summary class="section-head"><h2>…</h2><span class="fold-hint"></span></summary>…</details></section>` | (JS 불필요) |
+| 식별 셀, 게이지 | `.swatch-cell` + `.swatch`(`--c` 색), `.ident`(점 + 글자), `.gauge` + `.top` + `.meter` | |
+| 범례 | `<ul class="legend">` 안의 `button[aria-pressed]` (계열 켜고 끄기), `<ul class="legend key">` (기호 설명) | |
+| 시계열 차트 | `<figure class="chart"><figcaption>…</figcaption><div class="plot"><svg>…</svg><div class="tip">…</div></div></figure>` (SVG 는 페이지가 그림) | |
+| 펼치는 행 표 | `<table class="expand-table">` 의 `tr.item[data-level]` + `button.expander > .caret`, `.item-name`, `td.level-cell`, `td.metric[data-label]` > `.metric-line` (`.cell-main`, `.meter.sm`, `svg.spark`), 상세 `tr.detail` > `.detail-grid` > `.inner`, `.events`. 720px 이하에서 2열 카드 | |
+| 매트릭스 표와 칩 | `<table class="matrix">` 의 `th.col`, `td.cell`, `td.alert-col` / `.chip` + `.fill` `.dashed` `.warn` `.warn-out` `.crit` | |
 
-상태 값은 `ok`, `warn`, `crit`, `unknown` (`fail` 은 `crit` 별칭). 예시는 `templates/page.html` 과 `dashboard.css` 2부 주석에 있습니다.
+상태 값은 `ok`, `warn`, `crit`, `unknown` (`fail` 은 `crit` 별칭). 예시는 `templates/page.html` 과 `dashboard.css` 2부·3부 주석에 있습니다.
+
+페이지 `<style>` 에는 토큰(`:root { --page-width: …; }`)만 둡니다. 새 모양이 필요하면 페이지에 규칙을 쌓기보다
+범용 이름으로 이 프레임워크에 컴포넌트를 추가하는 것을 먼저 검토하세요.
 
 ## 경로
 
